@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ducky Checkout</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <style>
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Helvetica', sans-serif;
+            background-color: #e3f2fd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 380px;
+            border: 5px solid #ffeb3b;
+        }
+        .duck-icon { font-size: 5rem; margin: 0; }
+        .price-display {
+            color: #2e7d32;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        .counter-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .count-num { font-size: 4rem; color: #333; min-width: 80px; }
+        button {
+            width: 60px;
+            height: 60px;
+            font-size: 2rem;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .plus { background: #4caf50; color: white; }
+        .minus { background: #f44336; color: white; }
+        .reset { background: #9e9e9e; color: white; border-radius: 10px; width: auto; height: auto; padding: 5px 15px; font-size: 1rem; margin-top: 10px;}
+        
+        .barcode-area {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 15px;
+        }
+        #barcode { max-width: 100%; }
+        .barcode-label { font-family: monospace; color: #666; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="duck-icon">liver duckies</div>
+    <div class="count-num" id="duckCount">0</div>
+    <div class="price-display" id="totalPrice">Total: 0¢</div>
+
+    <div class="counter-row">
+        <button class="minus" onclick="changeDucks(-1)">-</button>
+        <button class="plus" onclick="changeDucks(1)">+</button>
+    </div>
+    
+    <button class="reset" onclick="resetAll()">Clear Basket</button>
+
+    <div class="barcode-area">
+        <svg id="barcode"></svg>
+        <div class="barcode-label">Format: PRICE)(DUCKS</div>
+    </div>
+</div>
+
+<script>
+    let ducks = 0;
+
+    function changeDucks(amt) {
+        ducks += amt;
+        if (ducks < 0) ducks = 0;
+        calculate();
+    }
+
+    function resetAll() {
+        ducks = 0;
+        calculate();
+    }
+
+    function calculate() {
+        // Pricing Logic: 3 for 25c, others 10c
+        const bundles = Math.floor(ducks / 3);
+        const singles = ducks % 3;
+        const totalPrice = (bundles * 25) + (singles * 10);
+
+        // Update UI
+        document.getElementById('duckCount').innerText = ducks;
+        document.getElementById('totalPrice').innerText = `Total: ${totalPrice}¢`;
+
+        // Barcode String: PRICE)(DUCKS
+        const barcodeString = `${totalPrice})(${ducks}`;
+
+        // Generate Barcode
+        JsBarcode("#barcode", barcodeString, {
+            format: "CODE128",
+            lineColor: "#000",
+            width: 2,
+            height: 60,
+            displayValue: true
+        });
+    }
+
+    // Initial run
+    calculate();
+</script>
+
+</body>
+</html>
